@@ -1,0 +1,11 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:Event/etc/events.xsd">
+
+    <!-- Fire after admin saves customer - sync group with approval status -->
+    <event name="customer_save_after_data_object">
+        <observer name="vendor_wholesale_admin_save_group_sync"
+                  instance="Vendor\WholesaleApproval\Observer\AdminCustomerSaveAfter"/>
+    </event>
+
+</config>

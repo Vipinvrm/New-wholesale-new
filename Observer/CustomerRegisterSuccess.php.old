@@ -1,0 +1,45 @@
+<?php
+namespace Vendor\WholesaleApproval\Observer;
+
+use Magento\Framework\Event\ObserverInterface;
+use Magento\Framework\Event\Observer;
+use Magento\Customer\Api\CustomerRepositoryInterface;
+use Magento\Framework\App\RequestInterface;
+use Vendor\WholesaleApproval\Model\Config\Source\ApprovalStatus;
+use Psr\Log\LoggerInterface;
+
+class CustomerRegisterSuccess implements ObserverInterface
+{
+    const WHOLESALE_GROUP_ID = 2;
+    const DEFAULT_GROUP_ID   = 1;
+
+    protected CustomerRepositoryInterface $customerRepository;
+    protected RequestInterface $request;
+    protected LoggerInterface $logger;
+
+    public function __construct(
+        CustomerRepositoryInterface $customerRepository,
+        RequestInterface $request,
+        LoggerInterface $logger
+    ) {
+        $this->customerRepository = $customerRepository;
+        $this->request            = $request;
+        $this->logger             = $logger;
+    }
+
+    public function execute(Observer $observer): void
+    {
+        try {
+            $customer        = $observer->getEvent()->getCustomer();
+            $selectedGroupId = (int)$this->request->getParam('customer_group_id');
+
+            if ($selectedGroupId === self::WHOLESALE_GROUP_ID) {
+                $customer->setCustomAttribute('wholesale_approval_status', ApprovalStatus::PENDING);
+                $customer->setGroupId(self::DEFAULT_GROUP_ID); // Stay General until approved
+                $this->customerRepository->save($customer);
+            }
+        } catch (\Exception $e) {
+            $this->logger->error('WholesaleApproval CustomerRegister Error: ' . $e->getMessage());
+        }
+    }
+}

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    WholesaleApproval — customer_listing.xml  v2.0
+    FIX: 'component' aur 'bodyTmpl' items hataaye gaye.
+    Woh custom JS files maangte the jo exist nahi karte — isliye raw HTML aa raha tha.
+    Ab sirf PHP Column class se render hoga.
+-->
+<listing xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Ui:etc/ui_configuration.xsd">
+
+    <columns name="customer_columns">
+
+        <!-- Wholesale Approval Status Column -->
+        <column name="wholesale_approval_status"
+                class="Vendor\WholesaleApproval\Ui\Component\Listing\Column\ApprovalStatusColumn">
+            <argument name="data" xsi:type="array">
+                <item name="config" xsi:type="array">
+                    <item name="label" xsi:type="string" translate="true">Wholesale Status</item>
+                    <item name="sortable" xsi:type="boolean">true</item>
+                    <item name="filter" xsi:type="string">select</item>
+                    <item name="dataType" xsi:type="string">select</item>
+                    <item name="sortOrder" xsi:type="number">80</item>
+                </item>
+            </argument>
+            <settings>
+                <options class="Vendor\WholesaleApproval\Model\Config\Source\ApprovalStatus"/>
+            </settings>
+        </column>
+
+        <!-- Wholesale Approval Actions Column -->
+        <actionsColumn name="wholesale_approval_actions"
+                       class="Vendor\WholesaleApproval\Ui\Component\Listing\Column\ApprovalActions">
+            <argument name="data" xsi:type="array">
+                <item name="config" xsi:type="array">
+                    <item name="label" xsi:type="string" translate="true">Wholesale Action</item>
+                    <item name="sortOrder" xsi:type="number">85</item>
+                    <item name="indexField" xsi:type="string">entity_id</item>
+                </item>
+            </argument>
+        </actionsColumn>
+
+    </columns>
+</listing>

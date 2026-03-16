@@ -1,0 +1,10 @@
+<?xml version="1.0"?>
+<schema xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:Setup/Declaration/Schema/etc/schema.xsd">
+
+    <table name="customer_grid_flat" resource="default" comment="Customer Grid Flat">
+        <column xsi:type="varchar" name="wholesale_approval_status" nullable="true" length="20"
+                comment="Wholesale Approval Status"/>
+    </table>
+
+</schema>

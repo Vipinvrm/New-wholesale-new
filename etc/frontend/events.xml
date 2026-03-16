@@ -1,0 +1,22 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:Event/etc/events.xsd">
+
+    <event name="customer_register_success">
+        <!-- 1. wholesale_approval_status = pending set karo (pehle chale) -->
+        <observer name="vendor_wholesale_set_pending"
+                  instance="Vendor\WholesaleApproval\Observer\CustomerRegisterSuccess"
+                  sortOrder="10"/>
+
+        <!-- 2. Customer ko "under review" notice dikhao -->
+        <observer name="vendor_wholesale_show_pending_message"
+                  instance="Vendor\WholesaleApproval\Observer\ShowPendingMessage"
+                  sortOrder="20"/>
+
+        <!-- 3. Admin ko notification email bhejo (status set hone ke baad) -->
+        <observer name="vendor_wholesale_admin_notification"
+                  instance="Vendor\WholesaleApproval\Observer\SendAdminNotification"
+                  sortOrder="30"/>
+    </event>
+
+</config>

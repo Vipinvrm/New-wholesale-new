@@ -1,0 +1,123 @@
+<?php
+/** @var \Vendor\WholesaleApproval\Block\Adminhtml\CustomerEdit\ApprovalJs $block */
+$customerId     = $block->getCustomerId();
+$ajaxUrl        = $block->getAjaxUrl();
+$wholesaleGroup = $block->getWholesaleGroupId();
+$defaultGroup   = $block->getDefaultGroupId();
+?>
+<?php if ($customerId): ?>
+<script type="text/javascript">
+require(['jquery', 'mage/translate'], function ($, $t) {
+    'use strict';
+
+    var config = {
+        customerId     : <?= (int)$customerId ?>,
+        ajaxUrl        : '<?= $block->escapeJs($ajaxUrl) ?>',
+        wholesaleGroup : <?= (int)$wholesaleGroup ?>,
+        defaultGroup   : <?= (int)$defaultGroup ?>,
+        bound          : false
+    };
+
+    function showToast(message, success) {
+        $('.ws-approval-toast').remove();
+        var bg = success ? '#27ae60' : '#c0392b';
+        $('body').append(
+            '<div class="ws-approval-toast" style="' +
+            'position:fixed;top:60px;right:24px;z-index:99999;' +
+            'background:' + bg + ';color:#fff;padding:13px 20px;' +
+            'border-radius:6px;font-size:13px;font-weight:600;' +
+            'box-shadow:0 4px 15px rgba(0,0,0,.25);min-width:300px;">' +
+            message + '</div>'
+        );
+        setTimeout(function () {
+            $('.ws-approval-toast').fadeOut(400, function () { $(this).remove(); });
+        }, 4000);
+    }
+
+    function findApprovalSelect() {
+        return $('select[name="customer[wholesale_approval_status]"],' +
+                 'select[id$="wholesale_approval_status"]').first();
+    }
+
+    function findGroupSelect() {
+        return $('select[name="customer[group_id]"],' +
+                 'select[id$="group_id"],' +
+                 'select[id="_accountgroup"]').first();
+    }
+
+    function doUpdate($sel, newStatus) {
+        $sel.prop('disabled', true);
+
+        $.ajax({
+            url     : config.ajaxUrl,
+            type    : 'POST',
+            dataType: 'json',
+            data    : {
+                customer_id : config.customerId,
+                status      : newStatus,
+                form_key    : FORM_KEY
+            },
+            success: function (res) {
+                $sel.prop('disabled', false);
+                if (res.success) {
+                    var newGid = (newStatus === 'approved')
+                                 ? config.wholesaleGroup
+                                 : config.defaultGroup;
+
+                    var $grp = findGroupSelect();
+                    if ($grp.length) {
+                        $grp.val(newGid).trigger('change');
+                    }
+
+                    var icon = newStatus === 'approved'    ? '\u2705 ' :
+                               newStatus === 'disapproved' ? '\u274c ' : '\u23f3 ';
+                    showToast(icon + res.label + ' \u2014 Group: ' + res.group_label, true);
+                } else {
+                    showToast('\u274c ' + (res.message || 'Update failed'), false);
+                }
+            },
+            error: function (xhr) {
+                $sel.prop('disabled', false);
+                showToast('\u274c AJAX Error: ' + xhr.statusText, false);
+            }
+        });
+    }
+
+    function bindOnce() {
+        if (config.bound) return;
+        var $approvalSel = findApprovalSelect();
+        if (!$approvalSel.length) return;
+        config.bound = true;
+
+        $approvalSel.on('change', function () {
+            var newStatus = $(this).val();
+            if (newStatus) {
+                doUpdate($(this), newStatus);
+            }
+        });
+        console.log('[WholesaleApproval] Approval dropdown bound \u2713');
+    }
+
+    var observer = new MutationObserver(function () {
+        if (!config.bound && findApprovalSelect().length) {
+            bindOnce();
+        }
+    });
+
+    $(document).ready(function () {
+        bindOnce();
+        observer.observe(document.body, { childList: true, subtree: true });
+
+        var attempts = 0;
+        var poll = setInterval(function () {
+            attempts++;
+            if (config.bound || attempts > 20) {
+                clearInterval(poll);
+                return;
+            }
+            bindOnce();
+        }, 500);
+    });
+});
+</script>
+<?php endif; ?>
